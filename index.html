@@ -1,0 +1,470 @@
+<!-- 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesture and Voice Control for YouTube</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        .container {
+            text-align: center;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        input[type="text"] {
+            width: 300px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gesture and Voice Control for YouTube</h1>
+        <input type="text" id="youtubeUrl" placeholder="Enter YouTube URL">
+        <button onclick="startControl()" id="startButton">
+            <span id="buttonText">Start</span>
+            <div class="loader" id="loader"></div>
+        </button>
+    </div>
+    
+    
+
+    <script>
+        function startControl() {
+            const youtubeUrl = document.getElementById('youtubeUrl').value;
+            if (!youtubeUrl) {
+                alert('Please enter a valid YouTube URL.');
+                return;
+            }
+
+            // Disable the button and show the loader
+            const startButton = document.getElementById('startButton');
+            const buttonText = document.getElementById('buttonText');
+            const loader = document.getElementById('loader');
+            startButton.disabled = true;
+            buttonText.style.visibility = 'hidden';
+            loader.style.display = 'block';
+
+            // Send the URL to the backend (Python script)
+            fetch('http://127.0.0.1:5000/start-control', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ url: youtubeUrl }),
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    alert('Gesture and voice control started!');
+                } else {
+                    alert('Failed to start control. Please check the URL and try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            })
+            .finally(() => {
+                // Re-enable the button and hide the loader
+                startButton.disabled = false;
+                buttonText.style.visibility = 'visible';
+                loader.style.display = 'none';
+            });
+        }
+    </script>
+</body>
+</html> -->
+
+<!-- https://www.youtube.com/watch?v=XDbKm1V4UaQ&list=RDXDbKm1V4UaQ&start_radio=1 -->
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesture and Voice Control for YouTube</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        .container {
+            text-align: center;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        .controls {
+            text-align: left;
+            margin-top: 20px;
+        }
+        .controls h2 {
+            margin-bottom: 10px;
+        }
+        .controls ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        .controls ul li {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gesture and Voice Control for YouTube</h1>
+        <input type="text" id="youtubeUrl" placeholder="Enter YouTube URL">
+        <button onclick="startControl()" id="startButton">
+            <span id="buttonText">Start</span>
+            <div class="loader" id="loader"></div>
+        </button> -->
+
+        <!-- Gesture and Voice Controls -->
+        <!-- <div class="controls">
+            <h2>Gesture Controls</h2>
+            <ul>
+                <li>👆 <strong>One Finger Up</strong> - Mute/Unmute</li>
+                <li>✌️ <strong>Two Fingers</strong> - Volume Up</li>
+                <li>🤟 <strong>Three Fingers</strong> - Volume Down</li>
+                <li>✊ <strong>Fist</strong> - Skip 5 Seconds Forward</li>
+                <li>🖐️ <strong>Five Fingers/Palm</strong> - Play/Pause</li>
+            </ul>
+
+            <h2>Voice Commands</h2>
+            <ul>
+                <li>🎙️ <strong>"Increase Speed"</strong> - Increase Playback Speed</li>
+                <li>🎙️ <strong>"Decrease Speed"</strong> - Decrease Playback Speed</li>
+                <li>🎙️ <strong>"Replay"</strong> - Restart Video</li>
+                <li>🎙️ <strong>"Rewind"</strong> - Rewind 5 Seconds</li>
+                <li>🎙️ <strong>"Full Screen"</strong> - Enter Full Screen</li>
+                <li>🎙️ <strong>"Normal Screen"</strong> - Exit Full Screen</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function startControl() {
+            const youtubeUrl = document.getElementById('youtubeUrl').value;
+            if (!youtubeUrl) {
+                alert('Please enter a valid YouTube URL.');
+                return;
+            }
+
+            // Disable the button and show the loader
+            const startButton = document.getElementById('startButton');
+            const buttonText = document.getElementById('buttonText');
+            const loader = document.getElementById('loader');
+            startButton.disabled = true;
+            buttonText.style.visibility = 'hidden';
+            loader.style.display = 'block';
+
+            // Send the URL to the backend (Python script)
+            fetch('http://127.0.0.1:5000/start-control', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ url: youtubeUrl }),
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    alert('Gesture and voice control started!');
+                } else {
+                    alert('Failed to start control. Please check the URL and try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            })
+            .finally(() => {
+                // Re-enable the button and hide the loader
+                startButton.disabled = false;
+                buttonText.style.visibility = 'visible';
+                loader.style.display = 'none';
+            });
+        }
+    </script>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesture and Voice Control for YouTube</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        .container {
+            text-align: center;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        .controls {
+            text-align: left;
+            margin-top: 20px;
+        }
+        .controls h2 {
+            margin-bottom: 10px;
+        }
+        .controls ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        .controls ul li {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gesture and Voice Control for YouTube</h1>
+        <input type="text" id="youtubeUrl" placeholder="Enter YouTube URL">
+        <button onclick="startControl()" id="startButton">
+            <span id="buttonText">Start</span>
+            <div class="loader" id="loader"></div>
+        </button>
+
+        <!-- Gesture and Voice Controls -->
+        <div class="controls">
+            <h2>Gesture Controls</h2>
+            <ul>
+                <li>👆 <strong>One Finger Up</strong> - Mute/Unmute</li>
+                <li>✌️ <strong>Two Fingers</strong> - Volume Up</li>
+                <li>🤟 <strong>Three Fingers</strong> - Volume Down</li>
+                <li>✊ <strong>Fist</strong> - Skip 5 Seconds Forward</li>
+                <li>🖐️ <strong>Five Fingers/Palm</strong> - Play/Pause</li>
+            </ul>
+
+            <h2>Voice Commands</h2>
+            <ul>
+                <li>🎙️ <strong>"Increase Speed"</strong> - Increase Playback Speed</li>
+                <li>🎙️ <strong>"Decrease Speed"</strong> - Decrease Playback Speed</li>
+                <li>🎙️ <strong>"Replay"</strong> - Restart Video</li>
+                <li>🎙️ <strong>"Rewind"</strong> - Rewind 5 Seconds</li>
+                <li>🎙️ <strong>"Full Screen"</strong> - Enter Full Screen</li>
+                <li>🎙️ <strong>"Normal Screen"</strong> - Exit Full Screen</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function startControl() {
+            const youtubeUrl = document.getElementById('youtubeUrl').value;
+            if (!youtubeUrl) {
+                alert('Please enter a valid YouTube URL.');
+                return;
+            }
+
+            // Disable the button and show the loader
+            const startButton = document.getElementById('startButton');
+            const buttonText = document.getElementById('buttonText');
+            const loader = document.getElementById('loader');
+            startButton.disabled = true;
+            buttonText.style.visibility = 'hidden';
+            loader.style.display = 'block';
+
+            console.log('Sending request to backend at:', new Date().toISOString());
+
+            // Send the URL to the backend (Python script)
+            fetch('http://127.0.0.1:5000/start-control', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ url: youtubeUrl }),
+            })
+            .then(response => {
+                console.log('Received response from backend at:', new Date().toISOString());
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    alert('Gesture and voice control started!');
+                } else {
+                    alert('Failed to start control. Please check the URL and try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            })
+            .finally(() => {
+                // Re-enable the button and hide the loader
+                startButton.disabled = false;
+                buttonText.style.visibility = 'visible';
+                loader.style.display = 'none';
+                console.log('Request completed at:', new Date().toISOString());
+            });
+        }
+    </script>
+</body>
+</html>
